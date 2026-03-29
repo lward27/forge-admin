@@ -6,6 +6,7 @@ import { Activity, DollarSign, ArrowUpRight, ArrowDownRight } from 'lucide-react
 interface UsageRecord {
   id: string
   tenant_id: string
+  tenant_name: string
   input_tokens: number
   output_tokens: number
   cost: number
@@ -54,6 +55,7 @@ export function AIUsagePage() {
             <thead>
               <tr className="border-b border-gray-200 bg-gray-50">
                 <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
+                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Tenant</th>
                 <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Input Tokens</th>
                 <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Output Tokens</th>
                 <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Cost</th>
@@ -63,6 +65,7 @@ export function AIUsagePage() {
               {usage.records.map(r => (
                 <tr key={r.id}>
                   <td className="px-4 py-3 text-sm text-gray-700">{new Date(r.created_at).toLocaleString()}</td>
+                  <td className="px-4 py-3 text-sm text-gray-700">{r.tenant_name}</td>
                   <td className="px-4 py-3 text-sm text-gray-700">{r.input_tokens.toLocaleString()}</td>
                   <td className="px-4 py-3 text-sm text-gray-700">{r.output_tokens.toLocaleString()}</td>
                   <td className="px-4 py-3 text-sm text-gray-700">${r.cost.toFixed(6)}</td>
