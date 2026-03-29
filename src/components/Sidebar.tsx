@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom'
-import { LayoutDashboard, Users, KeyRound, LogOut, Anvil } from 'lucide-react'
+import { LayoutDashboard, Users, KeyRound, LogOut, Anvil, Bot, Activity } from 'lucide-react'
 
 interface SidebarProps {
   onLogout: () => void
@@ -9,6 +9,8 @@ const navItems = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/tenants', label: 'Tenants', icon: Users },
   { to: '/keys', label: 'API Keys', icon: KeyRound },
+  { to: '/llm-providers', label: 'LLM Providers', icon: Bot },
+  { to: '/ai-usage', label: 'AI Usage', icon: Activity },
 ]
 
 export function Sidebar({ onLogout }: SidebarProps) {

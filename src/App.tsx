@@ -6,6 +6,8 @@ import { DashboardPage } from './pages/DashboardPage'
 import { TenantsPage } from './pages/TenantsPage'
 import { TenantDetailPage } from './pages/TenantDetailPage'
 import { ApiKeysPage } from './pages/ApiKeysPage'
+import { LLMProvidersPage } from './pages/LLMProvidersPage'
+import { AIUsagePage } from './pages/AIUsagePage'
 
 export default function App() {
   const { isAuthenticated, login, logout } = useAuth()
@@ -26,6 +28,8 @@ export default function App() {
             <Route path="/tenants" element={<TenantsPage />} />
             <Route path="/tenants/:id" element={<TenantDetailPage />} />
             <Route path="/keys" element={<ApiKeysPage />} />
+            <Route path="/llm-providers" element={<LLMProvidersPage />} />
+            <Route path="/ai-usage" element={<AIUsagePage />} />
             <Route path="*" element={<Navigate to="/" />} />
           </Routes>
         </Layout>

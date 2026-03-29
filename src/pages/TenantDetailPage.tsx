@@ -27,15 +27,23 @@ export function TenantDetailPage() {
   const [keyName, setKeyName] = useState('')
   const [showDeleteTenant, setShowDeleteTenant] = useState(false)
 
+  // LLM
+  const [llmConfigs, setLlmConfigs] = useState<{config_id: string; provider: {id: string; name: string; model: string}}[]>([])
+  const [allProviders, setAllProviders] = useState<{id: string; name: string; model: string}[]>([])
+  const [showAssignLlm, setShowAssignLlm] = useState(false)
+  const [selectedProvider, setSelectedProvider] = useState('')
+
   useEffect(() => { loadAll() }, [id])
 
   async function loadAll() {
     setLoading(true)
     try {
-      const [t, dbRes, keyRes] = await Promise.all([
+      const [t, dbRes, keyRes, llmRes, providersRes] = await Promise.all([
         api.get<TenantDetail>(`/tenants/${id}`),
         api.get<{ databases: Database[] }>(`/tenants/${id}/databases`),
         api.get<{ keys: ApiKey[] }>('/auth/keys'),
+        api.get<{ llm_configs: any[] }>(`/admin/tenants/${id}/llm`).catch(() => ({ llm_configs: [] })),
+        api.get<{ providers: any[] }>('/admin/llm-providers').catch(() => ({ providers: [] })),
       ])
       setTenant(t)
       setDatabases(dbRes.databases)
@@ -52,6 +60,8 @@ export function TenantDetailPage() {
         }
       }
       setTablesByDb(tablesMap)
+      setLlmConfigs(llmRes.llm_configs)
+      setAllProviders(providersRes.providers)
     } finally {
       setLoading(false)
     }
@@ -198,6 +208,34 @@ export function TenantDetailPage() {
         )}
       </div>
 
+      {/* LLM Provider */}
+      <div className="mb-6">
+        <div className="flex items-center justify-between mb-3">
+          <h2 className="text-lg font-semibold text-gray-900">AI / LLM Provider</h2>
+          <button onClick={() => setShowAssignLlm(true)} className="flex items-center gap-1 text-sm text-blue-600 hover:text-blue-700">
+            <Plus size={16} /> Assign Provider
+          </button>
+        </div>
+        {llmConfigs.length === 0 ? (
+          <p className="text-gray-500 text-sm bg-white rounded-lg border p-4">No LLM provider assigned. Tenant cannot use AI features.</p>
+        ) : (
+          <div className="bg-white rounded-lg border border-gray-200 divide-y">
+            {llmConfigs.map(c => (
+              <div key={c.config_id} className="px-4 py-3 flex items-center justify-between">
+                <div>
+                  <span className="font-medium text-gray-900">{c.provider.name}</span>
+                  <span className="text-xs text-gray-500 ml-2">{c.provider.model}</span>
+                </div>
+                <button onClick={async () => {
+                  await api.delete(`/admin/tenants/${id}/llm/${c.config_id}`)
+                  loadAll()
+                }} className="text-gray-400 hover:text-red-600"><Trash2 size={16} /></button>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
       {/* Danger Zone */}
       <div className="border border-red-200 rounded-lg p-4 bg-red-50">
         <h2 className="text-sm font-medium text-red-800 mb-2">Danger Zone</h2>
@@ -246,6 +284,29 @@ export function TenantDetailPage() {
 
       <ConfirmDialog open={showDeleteTenant} title="Delete Tenant" message={`Delete "${tenant.display_name}"? This will destroy the namespace and ALL resources.`}
         confirmLabel="Delete Tenant" destructive onConfirm={handleDeleteTenant} onCancel={() => setShowDeleteTenant(false)} />
+
+      <Modal title="Assign LLM Provider" open={showAssignLlm} onClose={() => setShowAssignLlm(false)}>
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">Provider</label>
+          <select value={selectedProvider} onChange={(e) => setSelectedProvider(e.target.value)}
+            className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm">
+            <option value="">Select provider...</option>
+            {allProviders.filter(p => !llmConfigs.some(c => c.provider.id === p.id)).map(p => (
+              <option key={p.id} value={p.id}>{p.name} ({p.model})</option>
+            ))}
+          </select>
+        </div>
+        <div className="flex justify-end gap-3 mt-4">
+          <button onClick={() => setShowAssignLlm(false)} className="px-4 py-2 text-sm text-gray-700 bg-gray-100 rounded-md">Cancel</button>
+          <button onClick={async () => {
+            if (!selectedProvider) return
+            await api.post(`/admin/tenants/${id}/llm`, { provider_id: selectedProvider })
+            setShowAssignLlm(false)
+            setSelectedProvider('')
+            loadAll()
+          }} className="px-4 py-2 text-sm text-white bg-blue-600 rounded-md hover:bg-blue-700">Assign</button>
+        </div>
+      </Modal>
     </div>
   )
 }
